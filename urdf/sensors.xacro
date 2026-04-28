@@ -1,0 +1,150 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://ros.org/wiki/xacro">
+
+  <!-- ========================= -->
+  <!-- PROPIEDADES DE SENSORES -->
+  <!-- ========================= -->
+  <xacro:property name="imu_size" value="0.05"/>
+  <xacro:property name="lidar_radius" value="0.055"/>
+  <xacro:property name="lidar_height" value="0.05"/>
+  <xacro:property name="camera_length" value="0.06"/>
+  <xacro:property name="camera_width" value="0.04"/>
+  <xacro:property name="camera_height" value="0.04"/>
+
+  <!-- ========================= -->
+  <!-- MACROS DE INERCIA PARA SENSORES -->
+  <!-- ========================= -->
+
+  <xacro:macro name="sensor_box_inertia" params="m x y z">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="${m}"/>
+      <inertia
+        ixx="${(m/12.0) * (y*y + z*z)}"
+        ixy="0.0"
+        ixz="0.0"
+        iyy="${(m/12.0) * (x*x + z*z)}"
+        iyz="0.0"
+        izz="${(m/12.0) * (x*x + y*y)}"/>
+    </inertial>
+  </xacro:macro>
+
+  <xacro:macro name="sensor_cylinder_inertia" params="m r l">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="${m}"/>
+      <inertia
+        ixx="${(m/12.0) * (3*r*r + l*l)}"
+        ixy="0.0"
+        ixz="0.0"
+        iyy="${(m/12.0) * (3*r*r + l*l)}"
+        iyz="0.0"
+        izz="${(m/2.0) * (r*r)}"/>
+    </inertial>
+  </xacro:macro>
+
+  <!-- ========================= -->
+  <!-- MACRO GENERAL DE SENSORES -->
+  <!-- ========================= -->
+  <xacro:macro name="robot_sensors">
+
+    <!-- ========================= -->
+    <!-- IMU -->
+    <!-- ========================= -->
+    <link name="imu_link">
+      <visual>
+        <geometry>
+          <box size="${imu_size} ${imu_size} ${imu_size}"/>
+        </geometry>
+        <material name="Red">
+          <color rgba="1.0 0.0 0.0 1.0"/>
+        </material>
+      </visual>
+
+      <collision>
+        <geometry>
+          <box size="${imu_size} ${imu_size} ${imu_size}"/>
+        </geometry>
+      </collision>
+
+      <xacro:sensor_box_inertia
+        m="0.05"
+        x="${imu_size}"
+        y="${imu_size}"
+        z="${imu_size}"/>
+    </link>
+
+    <joint name="imu_joint" type="fixed">
+      <parent link="base_link"/>
+      <child link="imu_link"/>
+      <origin xyz="0.0 0.0 0.13" rpy="0 0 0"/>
+    </joint>
+
+    <!-- ========================= -->
+    <!-- LIDAR -->
+    <!-- ========================= -->
+    <link name="lidar_link">
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry>
+          <cylinder radius="${lidar_radius}" length="${lidar_height}"/>
+        </geometry>
+        <material name="Blue">
+          <color rgba="0.0 0.0 1.0 1.0"/>
+        </material>
+      </visual>
+
+      <collision>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry>
+          <cylinder radius="${lidar_radius}" length="${lidar_height}"/>
+        </geometry>
+      </collision>
+
+      <xacro:sensor_cylinder_inertia
+        m="0.15"
+        r="${lidar_radius}"
+        l="${lidar_height}"/>
+    </link>
+
+    <joint name="lidar_joint" type="fixed">
+      <parent link="base_link"/>
+      <child link="lidar_link"/>
+      <origin xyz="0.0 0.0 0.14" rpy="0 0 0"/>
+    </joint>
+
+    <!-- ========================= -->
+    <!-- CÁMARA -->
+    <!-- ========================= -->
+    <link name="camera_link">
+      <visual>
+        <geometry>
+          <box size="${camera_length} ${camera_width} ${camera_height}"/>
+        </geometry>
+        <material name="Black">
+          <color rgba="0.0 0.0 0.0 1.0"/>
+        </material>
+      </visual>
+
+      <collision>
+        <geometry>
+          <box size="${camera_length} ${camera_width} ${camera_height}"/>
+        </geometry>
+      </collision>
+
+      <xacro:sensor_box_inertia
+        m="0.10"
+        x="${camera_length}"
+        y="${camera_width}"
+        z="${camera_height}"/>
+    </link>
+
+    <joint name="camera_joint" type="fixed">
+      <parent link="base_link"/>
+      <child link="camera_link"/>
+      <origin xyz="0.23 0.0 0.04" rpy="0 0 0"/>
+    </joint>
+
+  </xacro:macro>
+
+</robot>
